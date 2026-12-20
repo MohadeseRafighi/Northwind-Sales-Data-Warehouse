@@ -1,33 +1,34 @@
 # Northwind Data Warehouse
+
 ### SQL Server Data Warehouse Implementation for Sales Analytics
 
-**Microsoft SQL Server • T-SQL • Star Schema • ETL • Dimension & Fact Modeling**
+**Microsoft SQL Server | T-SQL | ETL | Star Schema | Dimensional Modeling**
 
 ---
 
-## 📌 Overview
+## 📌 1. Project Overview
 
-This repository contains the design and implementation of a Sales Data Warehouse based on the **Northwind sample database** using Microsoft SQL Server.
+This project presents the design and implementation of a Sales Data Warehouse using Microsoft SQL Server and the Northwind sample database.
 
-The main purpose of this project is to transform operational data into a structured analytical environment that supports sales analysis and business intelligence reporting.
+The primary objective is to transform operational transactional data into a structured analytical environment that supports business intelligence, sales analysis, and reporting.
 
-The project follows a multi-layer Data Warehouse architecture consisting of:
+The solution follows a layered Data Warehouse architecture, consisting of:
 
-- Source Database
-- Staging Layer
-- Dimension Tables
-- Fact Table
-- Date Dimension
+- **Source Database:** Original Northwind operational database.
+- **Staging Layer:** Temporary storage and preparation of extracted source data.
+- **Dimension Tables:** Descriptive data structures for analytical analysis.
+- **Fact Table:** Central repository for sales transactions and numerical measures.
+- **Date Dimension:** Calendar dimension supporting both Gregorian and Persian date attributes.
 
-The implementation includes database and table creation, data extraction, staging, data cleaning, transformation, surrogate key generation, and loading data into dimension and fact tables.
+The implementation covers database development, data extraction, staging, data cleaning, transformation, surrogate key generation, and loading data into dimension and fact tables.
 
-The final Data Warehouse is designed to provide a consistent structure for analytical queries and future BI reporting.
+The final Data Warehouse provides a consistent dimensional structure for analytical queries and future integration with BI tools such as Microsoft Power BI.
 
 ---
 
-## 🗂️ Repository Structure
+## 🗂️ 2. Repository Structure
 
-The repository is organized into three main folders: `Dataset`, `Scripts`, and `docs`.
+The repository is organized into three main directories: `Dataset`, `Scripts`, and `docs`.
 
 ```text
 Northwind-Data-Warehouse/
@@ -53,33 +54,34 @@ Northwind-Data-Warehouse/
 
 ### Folder Description
 
-| Folder / File | Description |
+| Directory / File | Description |
 |---|---|
-| `Dataset/` | Contains the Northwind source database script. |
-| `Scripts/` | Contains SQL scripts for database creation, staging, dimensions, date dimension, and fact loading. |
-| `docs/` | Contains project documentation and database naming standards. |
-| `README.md` | Provides an overview of the project, architecture, and execution instructions. |
+| `Dataset/` | Contains the Northwind source database SQL script. |
+| `Scripts/` | Contains SQL scripts for database creation, staging, ETL, dimensions, date dimension, and fact loading. |
+| `docs/` | Contains technical documentation, including the Data Catalog and Naming Convention. |
+| `README.md` | Provides project information, architecture, database design, and execution instructions. |
 
 ---
 
-## 🏗️ Data Warehouse Architecture
+## 🏗️ 3. Data Warehouse Architecture
 
-The project follows a layered architecture to separate source data, data preparation, and analytical structures.
+The project follows a layered architecture that separates operational data, data preparation, and analytical structures.
 
 ### Overall Data Flow
 
 ```text
        Northwind Source Database
                   |
+                  v
+          Staging Database
+              (stage_dw)
                   |
                   v
-       Staging Database
-            (stage_dw)
-                  |
+        Data Transformation
                   |
                   v
        Data Warehouse Database
-               (dds)
+                 (dds)
                   |
           +-------+-------+
           |               |
@@ -89,14 +91,14 @@ The project follows a layered architecture to separate source data, data prepara
           +-------+-------+
                   |
                   v
-          Sales Analytics
+           Sales Analytics
 ```
 
-### 1. Source Layer
+### 3.1 Source Layer
 
-The Northwind sample database is used as the original operational data source.
+The Northwind sample database serves as the original operational data source.
 
-It contains business entities and transactional data such as:
+It contains transactional and business-related entities, including:
 
 - Customers
 - Employees
@@ -107,11 +109,11 @@ It contains business entities and transactional data such as:
 - Order Details
 - Shippers
 
-### 2. Staging Layer
+### 3.2 Staging Layer
 
 The staging layer is implemented in the `stage_dw` database under the `stage` schema.
 
-Its primary responsibility is to receive and temporarily store data extracted from the source database before further transformation.
+Its primary responsibility is to receive and temporarily store extracted source data before further transformation and loading into the Data Warehouse.
 
 Staging tables include:
 
@@ -124,30 +126,30 @@ Staging tables include:
 - `northwind_orders`
 - `northwind_order_details`
 
-A technical column named `dwh_inserted_at` is used to record the insertion timestamp of staging records.
+A technical column named `dwh_inserted_at` records the insertion timestamp of staging records.
 
-### 3. Data Warehouse Layer
+### 3.3 Data Warehouse Layer
 
 The analytical database is implemented in the `dds` database.
 
-It contains dimension tables, a fact table, and a separate date dimension.
+It contains dimension tables, a central sales fact table, and a separate date dimension.
 
-The warehouse is designed around a dimensional model to simplify analytical queries.
+The warehouse uses dimensional modeling to organize descriptive attributes and transactional measures for analytical purposes.
 
 ---
 
-## 🧱 Database Design
+## 🧱 4. Database Design
 
-### Database Overview
+### 4.1 Database Overview
 
 | Database | Schema | Responsibility |
 |---|---|---|
-| `Northwind` | dbo | Original operational source database |
-| `stage_dw` | stage | Staging and temporary data storage |
-| `dds` | sale | Sales dimensions and fact table |
-| `dds` | dbo | Date dimension |
+| `Northwind` | `dbo` | Original operational source database |
+| `stage_dw` | `stage` | Staging and temporary data storage |
+| `dds` | `sale` | Sales dimensions and fact table |
+| `dds` | `dbo` | Date dimension |
 
-### Dimension Tables
+### 4.2 Dimension Tables
 
 The Data Warehouse contains the following dimension tables:
 
@@ -161,25 +163,23 @@ The Data Warehouse contains the following dimension tables:
 | `dim_geography` | Stores geographical information used for analytical purposes. |
 | `dim_date` | Provides calendar attributes for time-based analysis. |
 
-### Fact Table
+### 4.3 Fact Table
 
-**`sale.fact_order`**
+**Table:** `sale.fact_order`
 
-The central fact table stores sales transaction details derived from the Northwind orders and order details data.
+The central fact table stores sales transaction details derived from the Northwind `Orders` and `Order Details` tables.
 
-It connects transactional records to their related dimensions through surrogate keys.
+It connects transactional records to their corresponding dimensions through surrogate keys.
 
-### Fact Table Grain
+#### Fact Table Grain
 
 The grain of `fact_order` is:
 
-**One record per order and product combination.**
+**One record per Order ID and Product ID combination.**
 
-In other words, each row represents a product line within an order.
+Each row represents an individual product line within an order.
 
-### Measures
-
-The fact table includes the following measures:
+#### Measures
 
 | Measure | Description |
 |---|---|
@@ -191,11 +191,11 @@ The fact table includes the following measures:
 | `net_amount` | Sales amount after discount. |
 | `freight_amount` | Freight amount associated with the order. |
 
-### Sales Calculations
+#### Sales Calculations
 
 The main financial calculations are:
 
-```sql
+```text
 Gross Amount = Unit Price * Quantity
 
 Discount Amount = Gross Amount * Discount Rate
@@ -205,15 +205,15 @@ Net Amount = Gross Amount - Discount Amount
 
 ---
 
-## ⭐ Dimensional Modeling
+## ⭐ 5. Dimensional Modeling
 
-The project uses a dimensional modeling approach based on dimension and fact tables.
+The project uses dimensional modeling based on a Star Schema architecture, with the `fact_order` table at its center and descriptive dimension tables surrounding it.
 
 ### Key Design Decisions
 
 **1. Star Schema**
 
-The analytical model is centered around the `fact_order` table, which connects to descriptive dimension tables.
+The analytical model is centered around the `fact_order` table, which connects transactional measures to descriptive dimensions.
 
 **2. Surrogate Keys**
 
@@ -230,9 +230,9 @@ Examples include:
 
 **3. Denormalized Product Dimension**
 
-Product category attributes are included directly in `dim_product` rather than being maintained in a separate category dimension.
+Product category attributes are maintained directly within `dim_product` rather than being stored in a separate category dimension.
 
-This design reduces the number of joins required for common product analyses.
+This approach reduces the number of joins required for common product analyses.
 
 **4. Date Dimension**
 
@@ -242,19 +242,19 @@ It contains both Gregorian and Persian calendar attributes, supporting different
 
 **5. Unknown Members**
 
-Unknown member records are used in dimension tables to provide a default reference when a matching dimension record cannot be resolved.
+Unknown member records are used in dimension tables to provide default references when matching dimension records cannot be resolved.
 
 ---
 
-## 🔧 ETL Process
+## 🔧 6. ETL Process
 
-The ETL implementation is developed using SQL scripts and stored procedures.
+The ETL workflow is implemented using T-SQL scripts and stored procedures.
 
-The main workflow consists of three stages.
+It consists of four main steps.
 
 ### Step 1: Staging Data Load
 
-The source data is extracted from Northwind and loaded into the staging database.
+Source data is extracted from the Northwind database and loaded into the staging database.
 
 Main scripts:
 
@@ -268,7 +268,7 @@ The staging stored procedure supports full data loading and includes execution l
 
 Source data is cleaned and transformed before being loaded into the dimension tables.
 
-Main script:
+**Main script:**
 
 `dds_sale.usp_load_dim_northwind.sql`
 
@@ -281,7 +281,7 @@ The transformation process includes:
 - Removing duplicate records using `ROW_NUMBER()`.
 - Loading dimension records using `MERGE`.
 
-The dimension loading logic follows a **Type 1 update approach (SCD Type 1)**, meaning that updated attribute values replace existing values without maintaining historical versions.
+The dimension loading logic follows a **Slowly Changing Dimension Type 1 (SCD Type 1)** approach. Updated attribute values replace existing values without maintaining historical versions.
 
 ### Step 3: Date Dimension Loading
 
@@ -289,7 +289,7 @@ The date dimension is created and populated using:
 
 `dim_date.sql`
 
-This table provides calendar information in both Gregorian and Persian formats.
+This table provides calendar attributes in both Gregorian and Persian formats.
 
 ### Step 4: Fact Table Loading
 
@@ -308,17 +308,17 @@ The fact loading process includes:
 
 ---
 
-## 🔄 ETL Loading Strategy
+## 🔄 7. ETL Loading Strategy
 
 The current implementation uses a **Full Load** approach.
 
-This means that the target staging or analytical tables are refreshed through full data loading rather than processing only newly inserted or modified records.
+This means that target staging or analytical tables are refreshed through full data loading rather than processing only newly inserted or modified records.
 
-The current implementation does not include an incremental loading or CDC mechanism.
+The current implementation does not include an incremental loading or Change Data Capture (CDC) mechanism.
 
 ---
 
-## 📅 Date Dimension
+## 📅 8. Date Dimension
 
 The date dimension is implemented as a separate table:
 
@@ -332,7 +332,7 @@ The fact table uses three date references:
 - `required_date_key`
 - `shipped_date_key`
 
-These keys support different types of date-based analysis, such as:
+These keys support different types of time-based analysis, including:
 
 - Sales by order date.
 - Analysis by required delivery date.
@@ -340,9 +340,9 @@ These keys support different types of date-based analysis, such as:
 
 ---
 
-## 📊 Analytical Use Cases
+## 📊 9. Analytical Use Cases
 
-The Data Warehouse structure can support different sales analysis scenarios, including:
+The Data Warehouse supports several sales analysis scenarios.
 
 | Analysis Area | Example |
 |---|---|
@@ -352,6 +352,7 @@ The Data Warehouse structure can support different sales analysis scenarios, inc
 | Employee Analysis | Sales associated with employees |
 | Supplier Analysis | Product and supplier analysis |
 | Shipping Analysis | Freight and shipping analysis |
+| Geography Analysis | Sales by geographical attributes |
 | Time Analysis | Sales by year, month, and date |
 | Discount Analysis | Total discount and discount rate analysis |
 
@@ -365,11 +366,11 @@ The Data Warehouse structure can support different sales analysis scenarios, inc
 | Total Quantity Sold | `SUM(quantity)` |
 | Order Count | `COUNT(DISTINCT order_id)` |
 
-**Note:** Freight is stored at the order level in the source system, while the fact table grain is at the order-product level. Therefore, freight aggregation should be handled carefully to avoid double counting.
+**Important Note:** Freight is stored at the order level in the source system, while the fact table grain is at the order-product level. Therefore, freight aggregation should be handled carefully to avoid double counting.
 
 ---
 
-## 🧰 Technologies and Tools
+## 🧰 10. Technologies and Tools
 
 | Technology | Purpose |
 |---|---|
@@ -382,7 +383,7 @@ The Data Warehouse structure can support different sales analysis scenarios, inc
 
 ---
 
-## 🚀 Getting Started
+## 🚀 11. Getting Started
 
 ### Prerequisites
 
@@ -391,7 +392,7 @@ Before running the project, make sure you have:
 - Microsoft SQL Server installed.
 - SQL Server Management Studio (SSMS).
 - Permission to create databases, tables, schemas, and stored procedures.
-- The Northwind source database script.
+- The Northwind source database SQL script.
 
 ### Execution Steps
 
@@ -399,7 +400,7 @@ Follow the steps below to execute the project.
 
 **1. Create the Source Database**
 
-Run the script located in:
+Run:
 
 `Dataset/Northwind.sql`
 
@@ -415,12 +416,13 @@ This creates the staging database and its tables.
 
 **3. Load Data into Staging**
 
-You can use the staging stored procedure approach:
+Execute:
 
-- Execute `stage_SP_loadStage.sql` to create the procedure.
-- Execute the procedure to load the source data into staging.
+`Scripts/stage_SP_loadStage.sql`
 
-Alternatively, `stage_InsertIntoStage.sql` provides a direct data-loading script.
+Create the staging stored procedure and execute it to load source data into staging.
+
+Alternatively, `Scripts/stage_InsertIntoStage.sql` provides a direct data-loading script.
 
 Use one loading approach for a given run to avoid unintentionally duplicating data.
 
@@ -460,9 +462,9 @@ Check the dimension and fact tables to ensure that the loading process has compl
 
 ---
 
-## 📖 Project Documentation
+## 📖 12. Project Documentation
 
-Additional documentation is available in the `docs/` directory.
+Additional technical documentation is available in the `docs/` directory.
 
 | Document | Description |
 |---|---|
@@ -471,48 +473,43 @@ Additional documentation is available in the `docs/` directory.
 
 ---
 
-## ⚠️ Implementation Notes
+## ⚙️ 13. Implementation Notes
 
-- The current ETL implementation follows a full-load strategy.
-- Dimension loading uses Type 1 update logic.
+- The current ETL implementation follows a Full Load strategy.
+- Dimension loading uses Type 1 update logic (SCD Type 1).
 - Product category attributes are maintained within `dim_product`.
 - The date dimension includes Gregorian and Persian calendar information.
 - The fact table stores order-product-level records.
 - Freight aggregation requires attention because freight originates at the order level.
-- Geography key mapping should be verified across the relevant dimension tables before relying on geographical analysis.
+- Surrogate keys are used to establish relationships between fact and dimension tables.
 
 ---
 
-## 🔮 Future Improvements
+## 🔮 14. Future Improvements
 
 Potential extensions to the current project include:
 
 - Implementing incremental data loading.
-- Adding Slowly Changing Dimension Type 2 to maintain historical changes.
+- Adding Slowly Changing Dimension Type 2 (SCD Type 2) to maintain historical changes.
 - Improving data quality and validation procedures.
 - Enhancing ETL monitoring and logging.
 - Creating analytical views for reporting.
-- Connecting the Data Warehouse to Power BI.
+- Connecting the Data Warehouse to Microsoft Power BI.
 - Optimizing ETL performance for larger datasets.
 
 ---
 
-## 👤 Project Information
+## 👤 15. Project Information
 
-**Project Name:** Northwind Data Warehouse
+| Attribute | Description |
+|---|---|
+| Project Name | Northwind Data Warehouse |
+| Domain | Sales Analytics |
+| Database Platform | Microsoft SQL Server |
+| Programming Language | T-SQL |
+| Architecture | Staging and Dimensional Data Warehouse |
+| Modeling Approach | Star Schema |
+| ETL Strategy | Full Load |
+| Source Dataset | Northwind Sample Database |
 
-**Domain:** Sales Analytics
-
-**Database Platform:** Microsoft SQL Server
-
-**Programming Language:** T-SQL
-
-**Architecture:** Staging and Dimensional Data Warehouse
-
-**Modeling Approach:** Star Schema
-
-**ETL Strategy:** Full Load
-
----
-
-*This project was developed for educational and practical purposes to demonstrate the design and implementation of a SQL Server-based Data Warehouse using the Northwind sample database.*
+This project was developed for educational and practical purposes to demonstrate the design and implementation of a SQL Server-based Data Warehouse using dimensional modeling and ETL techniques.
